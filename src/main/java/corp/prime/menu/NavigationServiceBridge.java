@@ -17,7 +17,7 @@ public final class NavigationServiceBridge {
         return api == null || !api.isEnabled() ? null : api.getClass().getClassLoader();
     }
 
-    private Object provider(ClassLoader loader) throws Exception {
+    private Object provider(ClassLoader loader) throws ReflectiveOperationException {
         Class<?> contract = Class.forName(SERVICE, true, loader);
         @SuppressWarnings({"rawtypes", "unchecked"})
         RegisteredServiceProvider<?> registration = Bukkit.getServicesManager().getRegistration((Class) contract);
