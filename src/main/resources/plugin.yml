@@ -1,6 +1,16 @@
 name: PrimeMenu
-version: '1.0.0'
+version: '1.0.1'
 main: corp.prime.menu.PrimeMenuPlugin
 api-version: '1.20.6'
 author: PrimeDev
 description: Configurable GUI menu engine for the PRIME ecosystem.
+softdepend: [PrimeAPI, P-NAVIGATION]
+commands:
+  menu:
+    description: Открыть главное меню PRIME
+    usage: /menu
+    aliases: [pmenu]
+permissions:
+  primemenu.open:
+    description: Разрешает открывать меню PRIME
+    default: true
