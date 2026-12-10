@@ -1,26 +1,32 @@
 # PrimeMenu
 
-**PrimeMenu** is the configurable GUI menu engine for the PRIME Minecraft ecosystem, developed by PrimeDev.
+**PrimeMenu** is the GUI layer of the PRIME Minecraft ecosystem.
 
-> **Development status:** project foundation only. The GUI engine and integrations are not implemented yet.
+> Version: 1.0.1  
+> Status: Navigation GUI foundation with optional PrimeAPI integration.
 
 ## Responsibility
 
-PrimeMenu creates and manages GUI menus: layouts, items, buttons, titles, click routing, and configurable actions.
+PrimeMenu owns the user interface only: inventory menus, visual layout, buttons, and click routing.
 
-It does not own feature logic. For navigation menus, it sends player intent through the optional PrimeAPI navigation contract to the active provider:
-- P-NAVIGATION is preferred when installed and initialized.
-- PrimeX's built-in navigation module is the fallback when P-NAVIGATION is absent.
+For navigation menus it consumes the optional PrimeAPI NavigationService:
+- Reads home and warp entries from the active provider.
+- Submits TELEPORT_HOME and TELEPORT_WARP actions to that provider.
+- Does not store destinations, validate teleport safety, or teleport players itself.
 
-The active provider validates permissions, restrictions, cooldowns, destination safety, and executes the action. PrimeMenu never teleports players or stores homes/warps.
+P-NAVIGATION (NAVI) is the current navigation provider. PrimeAPI and NAVI are optional at load time; without a registered provider, PrimeMenu still loads and displays a clear unavailable state.
+
+## Commands
+
+- /menu, /pmenu — open the PRIME menu.
+
+Permission: primemenu.open (default: true).
 
 ## Requirements
 
 - Java 21
 - Paper 1.20.6 baseline
-- Maven for building
-
-Other server platforms will be listed only after compatibility testing.
+- PrimeAPI + a compatible navigation provider for homes/warps functionality
 
 ## Build
 
@@ -28,11 +34,8 @@ Other server platforms will be listed only after compatibility testing.
 mvn -B -ntp clean verify
 ```
 
-JAR: `target/prime-menu-1.0.0.jar`
+JAR: target/prime-menu-1.0.1.jar
 
-## Support
+## Compatibility
 
-- VK: https://vk.ru/pro100_3abei
-- Telegram: https://t.me/pro100_3abei
-- Discord server: https://discord.gg/hy5MCU4pa
-- Discord username: `assamy_`
+PrimeMenu uses reflection to resolve PrimeAPI at runtime and has no hard compile-time PrimeAPI dependency. This keeps the plugin loadable on servers without PrimeAPI.
