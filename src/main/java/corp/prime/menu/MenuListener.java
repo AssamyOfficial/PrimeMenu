@@ -2,6 +2,7 @@ package corp.prime.menu;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -30,8 +31,8 @@ public final class MenuListener implements Listener {
     private ItemStack item(Material material, String name, String lore) {
         ItemStack stack = new ItemStack(material);
         ItemMeta meta = stack.getItemMeta();
-        meta.displayName(Component.text(name));
-        meta.lore(List.of(Component.text(lore)));
+        meta.displayName(LegacyComponentSerializer.legacySection().deserialize(name));
+        meta.lore(List.of(LegacyComponentSerializer.legacySection().deserialize(lore)));
         stack.setItemMeta(meta);
         return stack;
     }
@@ -71,8 +72,8 @@ public final class MenuListener implements Listener {
         if (name.isBlank() || name.equals("Список пуст") || name.equals("Назад")) return;
         String action = holder.view().equals("home") ? "TELEPORT_HOME" : "TELEPORT_WARP";
         NavigationServiceBridge.Result result = plugin.navigation().execute(player, action, name);
-        player.sendMessage(result.success() ? Component.text("§aНавигация выполнена.")
-                : Component.text("§cНавигация: " + result.message()));
+        player.sendMessage(result.success() ? Component.text("Навигация выполнена.")
+                : Component.text("Навигация: " + result.message()));
         if (result.success() && plugin.getConfig().getBoolean("menus.close-on-action", true)) player.closeInventory();
     }
 }
