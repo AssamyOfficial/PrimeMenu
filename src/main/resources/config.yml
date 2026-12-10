@@ -1,0 +1,8 @@
+# PrimeMenu configuration
+settings:
+  language: ru
+  debug: false
+
+menus:
+  close-on-action: true
+  prevent-item-taking: true

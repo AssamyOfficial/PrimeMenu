@@ -1,0 +1,6 @@
+name: PrimeMenu
+version: '1.0.0'
+main: corp.prime.menu.PrimeMenuPlugin
+api-version: '1.20.6'
+author: PrimeDev
+description: Configurable GUI menu engine for the PRIME ecosystem.
