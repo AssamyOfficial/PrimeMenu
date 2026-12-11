@@ -1,0 +1,71 @@
+# PRIME MENU • Main configuration
+settings:
+  language: ru
+  debug: false
+
+menus:
+  close-on-action: true
+
+  main:
+    title: "&b&lPRIME &8• &fГлавное меню"
+    size: 27
+    items:
+      homes:
+        slot: 11
+        material: WHITE_BED
+        name: "&b&lМои дома"
+        lore:
+          - "&7Посмотреть сохранённые дома"
+          - ""
+          - "&eНажмите, чтобы открыть"
+        action: homes
+      warps:
+        slot: 15
+        material: ENDER_PEARL
+        name: "&b&lВарпы сервера"
+        lore:
+          - "&7Популярные точки сервера"
+          - ""
+          - "&eНажмите, чтобы открыть"
+        action: warps
+      navigation_status:
+        slot: 22
+        material: NETHER_STAR
+        name: "&a&lНавигация PRIME"
+        lore:
+          - "&7Дома и варпы управляются NAVI"
+          - "&8PrimeAPI integration"
+
+  homes:
+    title: "&b&lPRIME &8• &fМои дома"
+    size: 54
+    item:
+      material: WHITE_BED
+      name: "&b{name}"
+      lore:
+        - "&7Нажмите, чтобы телепортироваться"
+
+  warps:
+    title: "&b&lPRIME &8• &fВарпы сервера"
+    size: 54
+    item:
+      material: ENDER_PEARL
+      name: "&b{name}"
+      lore:
+        - "&7Нажмите, чтобы телепортироваться"
+
+  back:
+    name: "&e← Назад"
+    lore:
+      - "&7Вернуться в главное меню"
+
+  empty:
+    name: "&cСписок пуст"
+    lore:
+      - "&7Здесь пока нет записей"
+
+messages:
+  menu-not-found: "&cМеню не найдено."
+  navigation-unavailable: "&cНавигация недоступна. Проверьте PrimeAPI и NAVI."
+  teleport-success: "&aТелепортация выполнена."
+  action-failed: "&cНе удалось выполнить действие: &f{message}"
