@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+- Paginated home and warp inventories; entries beyond the first page are now accessible.
+- Previous/next page controls and a configurable page indicator.
+- Configurable decorative filler items for empty menu slots, with an enable switch.
+- Page state is stored per open navigation inventory, so page navigation remains consistent.
+
+### Changed
+- Updated plugin version to 1.2.0.
+
+
 ## 1.1.0
 
 ### Added
