@@ -1,41 +1,74 @@
 # PrimeMenu
 
-**PrimeMenu** is the GUI layer of the PRIME Minecraft ecosystem.
+**PrimeMenu** is the configurable GUI layer of the PRIME Minecraft ecosystem.
 
-> Version: 1.0.1  
-> Status: Navigation GUI foundation with optional PrimeAPI integration.
+> Version: 1.1.0  
+> Status: Configurable menu engine with optional PrimeAPI navigation integration.
 
-## Responsibility
+## Features
 
-PrimeMenu owns the user interface only: inventory menus, visual layout, buttons, and click routing.
+- Configure menu titles, sizes, item slots, materials, names and lore in `config.yml`.
+- Create additional menus and connect them with `open_menu` actions.
+- Built-in home and warp menus powered by the active PrimeAPI NavigationService provider.
+- Supported item actions: `homes`, `warps`, `open_menu`, `close`, `player_command`, `console_command`.
+- Reload configuration with `/menu reload`.
+- Inventory clicks and drags are blocked inside PrimeMenu inventories.
 
-For navigation menus it consumes the optional PrimeAPI NavigationService:
+## Commands
+
+- `/menu`, `/pmenu` — open the configured main menu.
+- `/menu reload` — reload config.yml (permission: `primemenu.admin`).
+
+Permissions:
+- `primemenu.open` (default: true)
+- `primemenu.admin` (default: op)
+
+## Configuration example
+
+```yaml
+menus:
+  main:
+    title: "&b&lPRIME &8• &fГлавное меню"
+    size: 27
+    items:
+      rules:
+        slot: 13
+        material: BOOK
+        name: "&eПравила"
+        lore:
+          - "&7Открыть правила сервера"
+        action: open_menu
+        target: rules
+  rules:
+    title: "&bПравила"
+    size: 27
+    items:
+      back:
+        slot: 22
+        material: ARROW
+        name: "&eНазад"
+        action: open_menu
+        target: main
+```
+
+For command actions, use `player_command` or `console_command` with `target`. The `{player}` placeholder is replaced with the clicking player's name. Only trusted administrators should be allowed to edit console commands.
+
+## Navigation integration
+
+PrimeMenu consumes the optional PrimeAPI NavigationService through reflection:
 - Reads home and warp entries from the active provider.
 - Submits TELEPORT_HOME and TELEPORT_WARP actions to that provider.
 - Does not store destinations, validate teleport safety, or teleport players itself.
 
-P-NAVIGATION (NAVI) is the current navigation provider. PrimeAPI and NAVI are optional at load time; without a registered provider, PrimeMenu still loads and displays a clear unavailable state.
+PrimeAPI and NAVI remain optional at plugin load time. Without a registered provider, PrimeMenu still loads.
 
-## Commands
-
-- /menu, /pmenu — open the PRIME menu.
-
-Permission: primemenu.open (default: true).
-
-## Requirements
+## Requirements and build
 
 - Java 21
 - Paper 1.20.6 baseline
-- PrimeAPI + a compatible navigation provider for homes/warps functionality
-
-## Build
 
 ```bash
 mvn -B -ntp clean verify
 ```
 
-JAR: target/prime-menu-1.0.1.jar
-
-## Compatibility
-
-PrimeMenu uses reflection to resolve PrimeAPI at runtime and has no hard compile-time PrimeAPI dependency. This keeps the plugin loadable on servers without PrimeAPI.
+JAR: `target/prime-menu-1.1.0.jar`
