@@ -5,7 +5,6 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -17,7 +16,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public final class MenuListener implements Listener {
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
@@ -55,7 +53,21 @@ public final class MenuListener implements Listener {
                 inventory.setItem(slot, createItem(path));
             }
         }
+        fillEmptySlots(inventory);
         player.openInventory(inventory);
+    }
+
+    private void fillEmptySlots(Inventory inventory) {
+        if (!plugin.getConfig().getBoolean("menus.fillers.enabled", true)) return;
+        String materialName = plugin.getConfig().getString("menus.fillers.material", "BLACK_STAINED_GLASS_PANE");
+        Material material = Material.matchMaterial(materialName == null ? "BLACK_STAINED_GLASS_PANE" : materialName);
+        if (material == null || !material.isItem()) material = Material.BLACK_STAINED_GLASS_PANE;
+        ItemStack filler = simpleItem(material,
+                plugin.getConfig().getString("menus.fillers.name", " "),
+                plugin.getConfig().getStringList("menus.fillers.lore"));
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            if (inventory.getItem(slot) == null) inventory.setItem(slot, filler.clone());
+        }
     }
 
     private ItemStack createItem(String path) {
@@ -78,6 +90,10 @@ public final class MenuListener implements Listener {
     }
 
     private void openNavigationEntries(Player player, String type) {
+        openNavigationEntries(player, type, 0);
+    }
+
+    private void openNavigationEntries(Player player, String type, int requestedPage) {
         if (!plugin.navigation().isAvailable()) {
             player.sendMessage(color(plugin.getConfig().getString("messages.navigation-unavailable",
                     "&cНавигация недоступна. Проверьте PrimeAPI и NAVI.")));
@@ -90,7 +106,10 @@ public final class MenuListener implements Listener {
         int size = plugin.getConfig().getInt(base + ".size", 54);
         if (size < 9 || size > 54 || size % 9 != 0) size = 54;
         String defaultTitle = type.equals("HOME") ? "&bPRIME &8• &fДОМА" : "&bPRIME &8• &fВАРПЫ";
-        Inventory inventory = Bukkit.createInventory(new MenuHolder(menuId),
+        int pageSize = Math.max(1, size - 9);
+        int pageCount = Math.max(1, (int) Math.ceil(names.size() / (double) pageSize));
+        int page = Math.max(0, Math.min(requestedPage, pageCount - 1));
+        Inventory inventory = Bukkit.createInventory(new MenuHolder(menuId, page),
                 size, color(plugin.getConfig().getString(base + ".title", defaultTitle)));
 
         Material icon = Material.matchMaterial(plugin.getConfig().getString(base + ".item.material",
@@ -98,8 +117,9 @@ public final class MenuListener implements Listener {
         if (icon == null || !icon.isItem()) icon = Material.PAPER;
         String nameFormat = plugin.getConfig().getString(base + ".item.name", "&b{name}");
         List<String> loreFormat = plugin.getConfig().getStringList(base + ".item.lore");
-        int maxEntries = Math.min(names.size(), size - 9);
-        for (int i = 0; i < maxEntries; i++) {
+        int startIndex = page * pageSize;
+        int endIndex = Math.min(names.size(), startIndex + pageSize);
+        for (int i = startIndex; i < endIndex; i++) {
             String destination = names.get(i);
             ItemStack stack = new ItemStack(icon);
             ItemMeta meta = stack.getItemMeta();
@@ -108,16 +128,29 @@ public final class MenuListener implements Listener {
             for (String line : loreFormat) lore.add(color(line.replace("{name}", destination)));
             if (!lore.isEmpty()) meta.lore(lore);
             stack.setItemMeta(meta);
-            inventory.setItem(i, stack);
+            inventory.setItem(i - startIndex, stack);
         }
         if (names.isEmpty()) {
             inventory.setItem(size / 2, simpleItem(Material.BARRIER,
                     plugin.getConfig().getString("menus.empty.name", "&cСписок пуст"),
                     plugin.getConfig().getStringList("menus.empty.lore")));
         }
+        fillEmptySlots(inventory);
+        if (pageCount > 1) {
+            inventory.setItem(size - 9, simpleItem(Material.ARROW,
+                    plugin.getConfig().getString("menus.pagination.previous.name", "&e← Предыдущая страница"),
+                    plugin.getConfig().getStringList("menus.pagination.previous.lore")));
+            inventory.setItem(size - 1, simpleItem(Material.ARROW,
+                    plugin.getConfig().getString("menus.pagination.next.name", "&eСледующая страница →"),
+                    plugin.getConfig().getStringList("menus.pagination.next.lore")));
+        }
         inventory.setItem(size - 5, simpleItem(Material.ARROW,
                 plugin.getConfig().getString("menus.back.name", "&eНазад"),
                 plugin.getConfig().getStringList("menus.back.lore")));
+        inventory.setItem(size - 4, simpleItem(Material.PAPER,
+                plugin.getConfig().getString("menus.pagination.indicator", "&bСтраница &f{page}&7/&f{pages}")
+                        .replace("{page}", String.valueOf(page + 1))
+                        .replace("{pages}", String.valueOf(pageCount)), List.of()));
         player.openInventory(inventory);
     }
 
@@ -143,10 +176,19 @@ public final class MenuListener implements Listener {
 
         String menuId = holder.view();
         if (menuId.equals("homes") || menuId.equals("warps")) {
+            if (rawSlot == top.getSize() - 9 && holder.page() > 0) {
+                openNavigationEntries(player, menuId.equals("homes") ? "HOME" : "WARP", holder.page() - 1);
+                return;
+            }
+            if (rawSlot == top.getSize() - 1) {
+                openNavigationEntries(player, menuId.equals("homes") ? "HOME" : "WARP", holder.page() + 1);
+                return;
+            }
             if (rawSlot == top.getSize() - 5) {
                 openMain(player);
                 return;
             }
+            if (rawSlot >= top.getSize() - 9) return;
             ItemStack clicked = event.getCurrentItem();
             if (clicked == null || !clicked.hasItemMeta() || clicked.getItemMeta().displayName() == null) return;
             String destination = PlainTextComponentSerializer.plainText()
