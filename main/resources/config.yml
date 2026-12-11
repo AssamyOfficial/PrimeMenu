@@ -6,6 +6,23 @@ settings:
 menus:
   close-on-action: true
 
+  fillers:
+    enabled: true
+    material: BLACK_STAINED_GLASS_PANE
+    name: " "
+    lore: []
+
+  pagination:
+    previous:
+      name: "&e← Предыдущая страница"
+      lore:
+        - "&7Перейти назад"
+    next:
+      name: "&eСледующая страница →"
+      lore:
+        - "&7Перейти вперёд"
+    indicator: "&bСтраница &f{page}&7/&f{pages}"
+
   main:
     title: "&b&lPRIME &8• &fГлавное меню"
     size: 27
