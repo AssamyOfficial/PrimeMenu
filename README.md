@@ -2,7 +2,7 @@
 
 **PrimeMenu** is the configurable GUI layer of the PRIME Minecraft ecosystem.
 
-> Version: 1.1.0  
+> Version: 1.2.0  
 > Status: Configurable menu engine with optional PrimeAPI navigation integration.
 
 ## Features
@@ -12,6 +12,8 @@
 - Built-in home and warp menus powered by the active PrimeAPI NavigationService provider.
 - Supported item actions: `homes`, `warps`, `open_menu`, `close`, `player_command`, `console_command`.
 - Reload configuration with `/menu reload`.
+- Paginated home and warp lists with configurable page controls.
+- Optional decorative filler items for empty inventory slots.
 - Inventory clicks and drags are blocked inside PrimeMenu inventories.
 
 ## Commands
@@ -71,4 +73,4 @@ PrimeAPI and NAVI remain optional at plugin load time. Without a registered prov
 mvn -B -ntp clean verify
 ```
 
-JAR: `target/prime-menu-1.1.0.jar`
+JAR: `target/prime-menu-1.2.0.jar`
