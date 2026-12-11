@@ -22,7 +22,7 @@ public final class PrimeMenuPlugin extends JavaPlugin {
             getCommand("menu").setExecutor(this);
             getCommand("menu").setTabCompleter(this);
         }
-        getLogger().info("PrimeMenu 1.1.0 enabled. Configurable GUI engine initialized.");
+        getLogger().info("PrimeMenu 1.2.0 enabled. Configurable GUI engine initialized.");
     }
 
     @Override
