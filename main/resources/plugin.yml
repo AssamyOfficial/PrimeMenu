@@ -1,5 +1,5 @@
 name: PrimeMenu
-version: '1.1.0'
+version: '1.2.0'
 main: corp.prime.menu.PrimeMenuPlugin
 api-version: '1.20.6'
 author: PrimeDev
